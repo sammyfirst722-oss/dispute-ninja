@@ -83,6 +83,7 @@ export function SiteHeader() {
 
   const navItems = [
     { href: '/', label: 'Dispute Tool' },
+    { href: '/bill-checker', label: 'Bill Checker' },
     { href: '/debt-rights', label: 'State Rights' },
     { href: '/dispute/debt-collector-validation-letter', label: 'Guides' },
   ]

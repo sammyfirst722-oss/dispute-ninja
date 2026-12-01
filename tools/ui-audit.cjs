@@ -230,6 +230,18 @@ function startNextServer() {
         }
       })
 
+      // /bill-checker checklist flow & contrast
+      await page.goto(`${BASE}/bill-checker`, { waitUntil: 'networkidle' })
+      await page.click('label:has-text("I do not recognize the bill or debt.")')
+      await page.click('button:has-text("Show my checklist")')
+      await page.waitForSelector('text=Things to check first')
+      await page.screenshot({ path: path.join(OUT, '09_bill_checker.png'), fullPage: false })
+      report.checks.billChecker = await page.evaluate(() => ({
+        overflow: document.documentElement.scrollWidth > document.documentElement.clientWidth,
+        h1Color: getComputedStyle(document.querySelector('h1')).color,
+        ctaVisible: Array.from(document.querySelectorAll('a')).some((a) => a.textContent?.includes('Build your dispute letter')),
+      }))
+
       await ctx.close()
     }
 

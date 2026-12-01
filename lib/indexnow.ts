@@ -33,6 +33,7 @@ export function getDisputeNinjaRoutes(): SitemapRouteEntry[] {
 
   return [
     { path: '', changeFrequency: 'daily', priority: 1.0 },
+    { path: '/bill-checker', changeFrequency: 'monthly', priority: 0.7 },
     ...(states.length > 0
       ? [{ path: '/debt-rights', changeFrequency: 'monthly' as const, priority: 0.8 }]
       : []),
