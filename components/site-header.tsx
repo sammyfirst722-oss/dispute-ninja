@@ -23,6 +23,7 @@ export function SiteHeader() {
 
   useEffect(() => {
     const mq = window.matchMedia('(prefers-reduced-motion: reduce)')
+    // eslint-disable-next-line react-hooks/set-state-in-effect -- one-time browser-only read after hydration; lazy useState init would cause an SSR hydration mismatch
     setOsReducedMotion(mq.matches)
     const onChange = (e: MediaQueryListEvent) => setOsReducedMotion(e.matches)
     mq.addEventListener?.('change', onChange)
@@ -67,7 +68,9 @@ export function SiteHeader() {
   const savePrefs = (next: DisplayPrefs) => {
     setTextSize(next.textSize)
     setReducedMotion(next.reducedMotion)
+    // eslint-disable-next-line react-hooks/immutability -- intentional write to the document root (global, not component state)
     document.documentElement.dataset.textSize = next.textSize
+    // eslint-disable-next-line react-hooks/immutability -- intentional write to the document root (global, not component state)
     document.documentElement.dataset.reducedMotion = String(next.reducedMotion)
     try {
       localStorage.setItem(PREFS_KEY, JSON.stringify(next))

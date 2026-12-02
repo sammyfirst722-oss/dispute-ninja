@@ -1,8 +1,12 @@
 // Google Play Billing Integration via Digital Goods API for Android TWAs
 // Allows 1-tap in-app purchases natively inside Google Play distributed apps
 
+type DigitalGoodsWindow = Window & {
+  getDigitalGoodsService?: (serviceUrl: string) => Promise<unknown>
+}
+
 export function isPlayBillingAvailable(): boolean {
-  return typeof window !== 'undefined' && typeof (window as any).getDigitalGoodsService === 'function'
+  return typeof window !== 'undefined' && typeof (window as DigitalGoodsWindow).getDigitalGoodsService === 'function'
 }
 
 export function isAndroidApp(): boolean {
@@ -14,10 +18,10 @@ export function isAndroidApp(): boolean {
   return (isReferrerTwa || (isStandalone && isAndroidUserAgent) || hasDigitalGoods)
 }
 
-export async function getPlayBillingService(): Promise<any> {
+export async function getPlayBillingService(): Promise<unknown> {
   if (!isPlayBillingAvailable()) return null
   try {
-    return await (window as any).getDigitalGoodsService('https://play.google.com/billing')
+    return await (window as DigitalGoodsWindow).getDigitalGoodsService!('https://play.google.com/billing')
   } catch (err) {
     console.warn('Digital Goods Service error:', err)
     return null
@@ -90,8 +94,8 @@ export async function purchaseWithPlayBilling(
       await paymentResponse.complete('fail')
       return { success: false, error: 'We could not confirm your purchase. If you were charged, Google Play refunds it automatically.' }
     }
-  } catch (err: any) {
+  } catch (err) {
     console.error('Play Billing Purchase Error:', err)
-    return { success: false, error: err.message || 'Payment cancelled or dismissed' }
+    return { success: false, error: (err instanceof Error && err.message) || 'Payment cancelled or dismissed' }
   }
 }

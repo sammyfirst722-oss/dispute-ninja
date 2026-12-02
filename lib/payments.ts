@@ -26,7 +26,7 @@ const fail = (status: number, reason: string): Entitlement => ({ ok: false, stat
 export function getStripe(): Stripe | null {
   const key = (process.env.STRIPE_SECRET_KEY || '').trim().replace(/[\r\n"']/g, '')
   if (!key) return null
-  return new Stripe(key, { apiVersion: '2024-04-10' as any })
+  return new Stripe(key, { apiVersion: '2024-04-10' as unknown as Stripe.LatestApiVersion })
 }
 
 const MAX_SESSION_AGE_SECONDS = 30 * 24 * 3600 // a paid session stays valid for 30 days (shorter = less sharing of old links)
@@ -159,7 +159,9 @@ export async function verifyPlayPurchase(
 }
 
 /** Decide if a request body proves payment: a Stripe session id OR a Play purchase. */
-export async function entitlementFromBody(body: any): Promise<Entitlement> {
+export async function entitlementFromBody(
+  body: { sessionId?: unknown; playPurchase?: { sku?: unknown; purchaseToken?: unknown }; [key: string]: unknown } | null | undefined
+): Promise<Entitlement> {
   if (body && typeof body.sessionId === 'string') return verifyStripeSession(body.sessionId)
   // acknowledge:true so a purchase is never delivered without being confirmed to Google
   // (an unconfirmed purchase can be refunded by Google within 3 days while the buyer keeps the file).

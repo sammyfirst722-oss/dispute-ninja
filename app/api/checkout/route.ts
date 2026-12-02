@@ -97,7 +97,7 @@ export async function POST(req: NextRequest) {
     )
 
     return NextResponse.json({ checkoutUrl: session.url, sessionId: session.id })
-  } catch (err: any) {
+  } catch (err) {
     console.error('Stripe checkout error:', err)
     return NextResponse.json({ error: 'Checkout could not start. Please try again in a moment.' }, { status: 500 })
   }

@@ -219,7 +219,6 @@ export function DisputeClient() {
   const [accountNum, setAccountNum] = useState('')
   const [noticeDate, setNoticeDate] = useState('')
   const [draftHydrated, setDraftHydrated] = useState(false)
-  const [draftSavedNote, setDraftSavedNote] = useState('')
 
   // Undo toast for clearing draft (A10: reversible action acts immediately + 8s undo)
   const [undoDraft, setUndoDraft] = useState<DraftState | null>(null)
@@ -403,6 +402,7 @@ export function DisputeClient() {
   // Hydrate language, saved draft, and Stripe return state on mount
   useEffect(() => {
     if (typeof window === 'undefined') return
+    // eslint-disable-next-line react-hooks/set-state-in-effect -- one-time browser-only read after hydration; lazy useState init would cause an SSR hydration mismatch
     setHasPlayBilling(isPlayBillingAvailable())
 
     const params = new URLSearchParams(window.location.search)
@@ -536,13 +536,15 @@ export function DisputeClient() {
     }
     try {
       localStorage.setItem(DRAFT_KEY, JSON.stringify(payload))
-      if (creditorName || disputedAmount || billText || userName || accountNum || noticeDate) {
-        setDraftSavedNote(es ? 'Borrador guardado en este dispositivo' : 'Draft saved on this device')
-      } else {
-        setDraftSavedNote('')
-      }
     } catch {}
   }, [draftHydrated, disputeType, creditorName, disputedAmount, billText, userName, accountNum, noticeDate, es])
+
+  const draftSavedNote =
+    draftHydrated && (creditorName || disputedAmount || billText || userName || accountNum || noticeDate)
+      ? es
+        ? 'Borrador guardado en este dispositivo'
+        : 'Draft saved on this device'
+      : ''
 
   const handleLanguageChange = (newLang: Language) => {
     setLang(newLang)
@@ -792,8 +794,8 @@ export function DisputeClient() {
           : 'Step 2 ready: your checklist and letter preview are loaded.'
       )
       setTimeout(() => step2HeadingRef.current?.focus(), 60)
-    } catch (err: any) {
-      if (err?.name === 'AbortError') {
+    } catch (err) {
+      if ((err as { name?: string } | null)?.name === 'AbortError') {
         setAnalyzeError(es ? 'Solicitud cancelada. Sus datos siguen guardados.' : 'Request canceled. Your input is still saved.')
       } else {
         setAnalyzeError(

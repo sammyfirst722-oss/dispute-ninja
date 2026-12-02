@@ -10,12 +10,13 @@ interface Row {
 
 export function SolCalculator({ stateName, rows }: { stateName: string; rows: Row[] }) {
   const [date, setDate] = useState('')
+  const [now] = useState(() => Date.now())
 
   const results = date
     ? rows.map((r) => {
         const end = new Date(date + 'T00:00:00')
         end.setFullYear(end.getFullYear() + r.years)
-        return { ...r, end, expired: end.getTime() < Date.now() }
+        return { ...r, end, expired: end.getTime() < now }
       })
     : []
 
